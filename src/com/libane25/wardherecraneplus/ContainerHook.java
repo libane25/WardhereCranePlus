@@ -74,10 +74,24 @@ public class ContainerHook extends XposedModule {
     static final String CFG_KEY = "wardherecraneplus_cfg_v1";
     static final String PREFIX = "craneplus::";
     static final Set<String> BLOCKED = new HashSet<String>();
-    static { BLOCKED.add("com.ubercab"); BLOCKED.add("com.ubercab.driver");
-             BLOCKED.add("com.ubercab.eats");
-             BLOCKED.add("com.libane25.wardherecraneplus"); BLOCKED.add("android");
-             BLOCKED.add("com.libane25.wardherecloner"); }
+    static {
+        BLOCKED.add("com.libane25.wardherecraneplus");
+        BLOCKED.add("com.libane25.wardherecloner");
+        BLOCKED.add("android");
+    }
+    static boolean isAllowedPackage(String packageName) {
+        return "com.bankid.bus".equals(packageName) || "com.swishapp".equals(packageName);
+    }
+    static boolean isUberPackage(String packageName) {
+        if (packageName == null) return false;
+        return "com.ubercab".equals(packageName) || packageName.startsWith("com.ubercab.")
+            || "com.uber".equals(packageName) || packageName.startsWith("com.uber.")
+            || "com.postmates.android".equals(packageName);
+    }
+    static boolean isBlockedPackage(String packageName) {
+        if (isAllowedPackage(packageName)) return false;
+        return BLOCKED.contains(packageName) || isUberPackage(packageName);
+    }
 
     private String pkg;
     private ClassLoader appCl;
@@ -90,7 +104,7 @@ public class ContainerHook extends XposedModule {
         try {
             pkg = param.getPackageName();
             appCl = param.getDefaultClassLoader();
-            if (pkg == null || BLOCKED.contains(pkg)) return; // any app; active only if in cfg + Vector scope
+            if (pkg == null || isBlockedPackage(pkg)) return; // any app; active only if in cfg + Vector scope
             install();
             log(Log.INFO, TAG, "hooks installed in " + pkg
                 + " (active only if enabled in Crane + ticked in Vector scope)");

@@ -18,9 +18,20 @@ public final class SwitchScript {
         return pkg != null && pkg.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
             && !isBlocked(pkg);
     }
+    /** Explicit safety allowlist: these apps must never be excluded by Uber rules. */
+    public static boolean isAllowed(String pkg) {
+        return "com.bankid.bus".equals(pkg) || "com.swishapp".equals(pkg);
+    }
+    /** Block the Uber app family and known Uber-owned/associated consumer apps. */
+    public static boolean isUberPackage(String pkg) {
+        if (pkg == null) return false;
+        return "com.ubercab".equals(pkg) || pkg.startsWith("com.ubercab.")
+            || "com.uber".equals(pkg) || pkg.startsWith("com.uber.")
+            || "com.postmates.android".equals(pkg);
+    }
     public static boolean isBlocked(String pkg) {
-        return "com.ubercab".equals(pkg) || "com.ubercab.driver".equals(pkg)
-            || "com.ubercab.eats".equals(pkg)
+        if (isAllowed(pkg)) return false;
+        return isUberPackage(pkg)
             || "com.libane25.wardherecraneplus".equals(pkg)
             || "com.libane25.wardherecloner".equals(pkg) || "android".equals(pkg);
     }

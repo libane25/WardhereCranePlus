@@ -1,11 +1,10 @@
-# WardhereCranePlus v0.2.0-test
+# WardhereCranePlus
 
-Standalone CranePlus LSPosed/Vector module and manager. No Suite or Cloner app is bundled.
+Standalone CranePlus LSPosed/Vector module. It does not bundle WardhereSuite or WardhereCloner.
 
-- Uber (`com.ubercab`), Uber Driver (`com.ubercab.driver`) and Uber Eats (`com.ubercab.eats`) are excluded from selection and hook activation.
-- BankID (`com.bankid.bus`) and Swish (`com.swishapp`) are allowed.
-- Other launchable user apps can be selected.
-- Container data and configuration remain compatible with the existing Crane container layout.
-- No Android ID or device identity spoofing.
+## Package rules
+- Block Uber and its app family (`com.ubercab` and all `com.ubercab.*` packages), the `com.uber` package family, and Postmates (`com.postmates.android`).
+- Explicitly allow BankID (`com.bankid.bus`) and Swish (`com.swishapp`); these remain selectable and are never blocked by the Uber rules.
+- Other supported launchable apps remain selectable by the user.
 
-Build dependencies required by `build.sh`: Android 15 build tools (`d8`, `aapt2`, `zipalign`, `apksigner`), Android 35 `android.jar`, JDK 17, and LSPosed API 101 JAR at the relative path referenced by the script.
+The module remains active only for apps selected in CranePlus and enabled in Vector/LSPosed scope. Existing Crane container configuration is retained.

@@ -11,7 +11,7 @@ import org.json.*;
  * Suite-compatible: same crane.xml entries (active_/default_/containers_
  * <pkg>), same .crane.<pkg>.<id> sibling dirs, same lock/journal as Suite
  * Crane, so Suite and CranePlus see identical container state per app.
- * Uber, Uber Driver and Uber Eats excluded. BankID and Swish allowed. Vector scope: user ticks selected app.
+ * Uber and associated apps blocked. BankID and Swish explicitly allowed. Vector scope: user ticks selected app.
  * All root scripts go via stdin with quoted validated values (SwitchScript).
  */
 public class MainActivity extends Activity{
@@ -142,7 +142,7 @@ public class MainActivity extends Activity{
   instr.setText("Vector → enable WardhereCranePlus → tick "+selName+" ONLY (scope)."
    +"\nA/default = original keys/login. Other containers = own keys, no A accounts, fresh login expected."
    +"\nBackup ALL containers in Suite first. Switching here updates Suite too (same containers)."
-   +"\nUber, Uber Driver and Uber Eats are excluded. BankID and Swish are allowed.");}
+   +"\nUber and associated apps are blocked. BankID and Swish are explicitly allowed.");}
  // ---------- multi-app cfg ----------
  String cfgEntry(String pkg){ // "active|legacy" for pkg or null
   if(cfg==null||cfg.length()==0)return null;
