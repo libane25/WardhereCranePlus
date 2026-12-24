@@ -1,0 +1,36 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        uses: android-actions/setup-android@v3
+      - name: Install SDK platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Fetch LSPosed API
+        run: |
+          mkdir -p libs
+          curl -fL --retry 3 "https://repo1.maven.org/maven2/io/github/libxposed/api/101.0.0/api-101.0.0.jar" -o libs/libxposed-api-101.jar
+          test -s libs/libxposed-api-101.jar
+      - name: Build APK
+        run: |
+          chmod +x build.sh
+          XPOSED_API_JAR="$GITHUB_WORKSPACE/libs/libxposed-api-101.jar" ./build.sh
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WardhereCranePlus-debug
+          path: app/build/WardhereCranePlus.apk
+          if-no-files-found: error
+          retention-days: 14
