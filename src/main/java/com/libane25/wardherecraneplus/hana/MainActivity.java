@@ -427,7 +427,7 @@ public class MainActivity extends Activity {
         linearLayout2.addView(tv(zEquals ? "⌄" : "›", 20, -7363649));
         linearLayout2.setOnClickListener(new View.OnClickListener() { // from class: com.libane25.wardherecraneplus.hana.MainActivity.8
             @Override // android.view.View.OnClickListener
-            public void onClick(View view) throws JSONException {
+            public void onClick(View view) {
                 if (MainActivity.this.busy) {
                     return;
                 }
@@ -533,7 +533,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    void select(AppInfo appInfo) throws JSONException {
+    void select(AppInfo appInfo) {
         this.selPkg = appInfo.pkg;
         this.selName = appInfo.label;
         State state = this.states.get(appInfo.pkg);
@@ -586,7 +586,7 @@ public class MainActivity extends Activity {
     void bg(final String str, final Done done) {
         new Thread(new Runnable() { // from class: com.libane25.wardherecraneplus.hana.MainActivity.13
             @Override // java.lang.Runnable
-            public void run() throws InterruptedException, IOException {
+            public void run() {
                 final String strSh = MainActivity.this.sh(str);
                 MainActivity.this.lastLog = strSh;
                 MainActivity.this.runOnUiThread(new Runnable() { // from class: com.libane25.wardherecraneplus.hana.MainActivity.13.1
@@ -599,13 +599,13 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    String sh(String str) throws InterruptedException, IOException {
+    String sh(String str) {
         try {
             final Process processStart = new ProcessBuilder("su", "--mount-master").redirectErrorStream(true).start();
             final StringBuilder sb = new StringBuilder();
             Thread thread = new Thread(new Runnable() { // from class: com.libane25.wardherecraneplus.hana.MainActivity.14
                 @Override // java.lang.Runnable
-                public void run() throws IOException {
+                public void run() {
                     try {
                         BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(processStart.getInputStream(), "UTF-8"));
                         while (true) {
@@ -637,7 +637,7 @@ public class MainActivity extends Activity {
         this.busy = true;
         bg(SwitchScript.readPrefsScript(), new Done() { // from class: com.libane25.wardherecraneplus.hana.MainActivity.15
             @Override // com.libane25.wardherecraneplus.hana.MainActivity.Done
-            public void run(String str) throws JSONException {
+            public void run(String str) {
                 MainActivity.this.busy = false;
                 int iIndexOf = str.indexOf("__PREFS_END__");
                 MainActivity mainActivity = MainActivity.this;
@@ -673,7 +673,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    State parseState(String str, String str2) throws JSONException {
+    State parseState(String str, String str2) {
         State state = new State();
         String strPickPref = SwitchScript.pickPref(str, "active_" + str2);
         String strPickPref2 = SwitchScript.pickPref(str, "default_" + str2);
