@@ -12,7 +12,14 @@ for f in "$BT/aapt2" "$BT/d8" "$BT/zipalign" "$BT/apksigner" "$AJAR" "$API"; do
 done
 rm -rf app/build
 mkdir -p app/build/classes app/build/dex app/build/compiled
-find src -name '*.java' -print0 | xargs -0 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJAR" -cp "$API" -d app/build/classes
+echo "Java files:"; find src -name '*.java'
+javac -version
+if ! find src -name '*.java' -print0 | xargs -0 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJAR" -cp "$API" -d app/build/classes 2>javac.log; then
+  cat javac.log
+  head -n 40 javac.log | while IFS= read -r line; do echo "::error::$line"; done
+  exit 1
+fi
+cat javac.log || true
 "$BT/d8" --lib "$AJAR" --min-api 31 --output app/build/dex $(find app/build/classes -name '*.class')
 "$BT/aapt2" compile --dir res -o app/build/compiled
 "$BT/aapt2" link -o app/build/unsigned.apk -I "$AJAR" --manifest AndroidManifest.xml app/build/compiled/*.flat
