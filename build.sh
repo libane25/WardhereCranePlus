@@ -1,29 +1,39 @@
-#!/bin/bash
-set -e
-export JAVA_HOME=$HOME/workspace/tools/jdk-17.0.21.1+2; export PATH=$JAVA_HOME/bin:$PATH
-BT=$HOME/workspace/tools/android/android-15; AJAR=$HOME/workspace/tools/android/android-35/android.jar
-cd $HOME/workspace/wardhere-crane-plus
-rm -rf build && mkdir -p build/classes build/dex build/compiled
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath $AJAR -cp ../wardhere-crane/archive-lsposed/libs/libxposed-api-101.jar -d build/classes $(find src -name '*.java')
-$BT/d8 --lib $AJAR --min-api 31 --output build/dex $(find build/classes -name '*.class')
-$BT/aapt2 compile --dir res -o build/compiled
-$BT/aapt2 link -o build/unsigned.apk -I $AJAR --manifest AndroidManifest.xml build/compiled/*.flat
-cd build/dex && zip -q ../unsigned.apk classes.dex && cd ../..
-cd meta && zip -qr ../build/unsigned.apk META-INF && cd ..
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [[ -z "$SDK" ]]; then echo "ANDROID_HOME/ANDROID_SDK_ROOT is not set" >&2; exit 1; fi
+BT="$SDK/build-tools/35.0.0"
+AJAR="$SDK/platforms/android-35/android.jar"
+API="${XPOSED_API_JAR:-$ROOT/libs/libxposed-api-101.jar}"
+for f in "$BT/aapt2" "$BT/d8" "$BT/zipalign" "$BT/apksigner" "$AJAR" "$API"; do
+  [[ -f "$f" ]] || { echo "Missing build dependency: $f" >&2; exit 1; }
+done
+rm -rf app/build
+mkdir -p app/build/classes app/build/dex app/build/compiled
+find src -name '*.java' -print0 | xargs -0 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$AJAR" -cp "$API" -d app/build/classes
+"$BT/d8" --lib "$AJAR" --min-api 31 --output app/build/dex $(find app/build/classes -name '*.class')
+"$BT/aapt2" compile --dir res -o app/build/compiled
+"$BT/aapt2" link -o app/build/unsigned.apk -I "$AJAR" --manifest AndroidManifest.xml app/build/compiled/*.flat
+(cd app/build/dex && zip -q ../unsigned.apk classes.dex)
+(cd meta && zip -qr "$ROOT/app/build/unsigned.apk" META-INF)
 python3 - <<'PY'
-import zipfile,shutil
-src='build/unsigned.apk';dst='build/repacked.apk'
-zin=zipfile.ZipFile(src);zout=zipfile.ZipFile(dst,'w')
-for i in zin.infolist():
- zi=zipfile.ZipInfo(i.filename,i.date_time);zi.compress_type=zipfile.ZIP_STORED if i.filename=='resources.arsc' else zipfile.ZIP_DEFLATED;zi.external_attr=i.external_attr
- zout.writestr(zi,zin.read(i.filename))
-zout.close();shutil.move(dst,src)
+import zipfile, os
+src='app/build/unsigned.apk'; dst='app/build/repacked.apk'
+with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst,'w') as zout:
+    for item in zin.infolist():
+        info=zipfile.ZipInfo(item.filename,item.date_time)
+        info.compress_type=zipfile.ZIP_STORED if item.filename=='resources.arsc' else zipfile.ZIP_DEFLATED
+        info.external_attr=item.external_attr
+        zout.writestr(info,zin.read(item.filename))
+os.replace(dst,src)
 PY
-$BT/zipalign -f -p 4 build/unsigned.apk build/aligned.apk
-mkdir -p $HOME/workspace/your_files/backups
-$BT/apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out $HOME/workspace/your_files/WardhereCranePlus-v0.2.0-test.apk build/aligned.apk
-$BT/apksigner verify --verbose $HOME/workspace/your_files/WardhereCranePlus-v0.2.0-test.apk
-$BT/aapt dump badging $HOME/workspace/your_files/WardhereCranePlus-v0.2.0-test.apk | head -4
-unzip -l $HOME/workspace/your_files/WardhereCranePlus-v0.2.0-test.apk
-sha256sum $HOME/workspace/your_files/WardhereCranePlus-v0.2.0-test.apk $HOME/workspace/your_files/WardhereSuite-v1.1.0-hardened.apk
-ls -lh $HOME/workspace/your_files/WardhereCranePlus-v0.2.0-test.apk
+"$BT/zipalign" -f -p 4 app/build/unsigned.apk app/build/aligned.apk
+if [[ ! -f debug.keystore ]]; then
+  keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+fi
+"$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out app/build/WardhereCranePlus.apk app/build/aligned.apk
+"$BT/apksigner" verify --verbose app/build/WardhereCranePlus.apk
+"$BT/aapt" dump badging app/build/WardhereCranePlus.apk | head -4
+sha256sum app/build/WardhereCranePlus.apk
