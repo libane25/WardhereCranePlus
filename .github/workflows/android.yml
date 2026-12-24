@@ -24,7 +24,8 @@ jobs:
       - name: Fetch LSPosed API
         run: |
           mkdir -p libs
-          curl -fL --retry 3 "https://repo1.maven.org/maven2/io/github/libxposed/api/101.0.0/api-101.0.0.jar" -o libs/libxposed-api-101.jar
+          curl -fL --retry 3 "https://repo.maven.apache.org/maven2/io/github/libxposed/api/101.0.0/api-101.0.0.aar" -o libs/libxposed-api-101.aar
+          unzip -p libs/libxposed-api-101.aar classes.jar > libs/libxposed-api-101.jar
           test -s libs/libxposed-api-101.jar
       - name: Build APK
         run: |
