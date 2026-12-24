@@ -853,7 +853,7 @@ public class MainActivity extends Activity {
     void writePrefs(final String str, final Done done) {
         bg(SwitchScript.readPrefsScript(), new Done() { // from class: com.libane25.wardherecraneplus.hana.MainActivity.19
             @Override // com.libane25.wardherecraneplus.hana.MainActivity.Done
-            public void run(String str2) throws JSONException {
+            public void run(String str2) {
                 int iIndexOf = str2.indexOf("__PREFS_END__");
                 String strSubstring = iIndexOf >= 0 ? str2.substring(0, iIndexOf) : "";
                 try {
